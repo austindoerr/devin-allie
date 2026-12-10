@@ -138,7 +138,7 @@ footer p{margin:0 0 .4em}
 .la-tr:empty::before{content:"Transcript appears here."}
 .la-tr i{opacity:.65}
 .la-card{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:.9rem}
-.la-card.ai{border-left-color:#7a3cc4;background:#faf7ff}.la-card .ai-ask{margin:8px 0 0;font-weight:600}.la-card .ai-note{font-size:.72rem;color:var(--mut);margin:6px 0 0}.la-card.new{animation:laIn .5s}
+.la-card.ai{border-left-color:#7a3cc4;background:#faf7ff}.la-card.ai h4{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:600;font-style:italic;color:var(--ink);line-height:1.35;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #e3d8f5}.la-card .ai-ask{margin:8px 0 0;font-weight:600}.la-card .ai-note{font-size:.72rem;color:var(--mut);margin:6px 0 0}.la-card.new{animation:laIn .5s}
 @keyframes laIn{from{background:#e7f0ff}to{background:#fff}}
 .la-card h4{margin:0 0 2px;font-size:1rem;color:var(--navy)}
 .la-card .heard{font-size:.75rem;color:var(--mut);margin:0 0 8px}
@@ -439,15 +439,14 @@ ol.dq li{margin-bottom:6px}
     'First work out what the customer is actually asking or objecting to, using the whole conversation: resolve "that", "it", "they" and follow-ups from earlier turns, and notice the underlying concern behind the words (cost, risk, control, lock-in, effort, trust, timing). Answer THAT question, not the keywords in it.',
     'Answer ONLY the latest customer turn. Earlier turns are context for understanding it; do not re-answer earlier questions, and do not bring back earlier topics, competitors or systems unless the latest turn is about them.',
     'Output format, plain text, no markdown:',
-    'Q: <the customer\'s question or objection restated in 12 words or fewer>',
     '- <the direct answer to it, yes/no/partly first where it applies>',
-    '- <1 or 2 more bullets, each building on the one before so the answer reads as one argument: the specific Cognition product or feature that addresses it, then how it differs from the alternative the customer has in mind>',
+    '- <1 or 2 more bullets: the specific Cognition product or feature that addresses it, then how it differs from the alternative the customer has in mind>',
     'Ask: <optional: one discovery question that moves toward quantifying the pain, scope, priority or project size, following the DISCOVERY CHAINS below and not repeating anything already asked or answered>',
-    'Each bullet is at most 15 words, in spoken English the seller can read aloud. 2 or 3 bullets in total; a short answer that lands beats a complete one. The Ask question is at most 20 words, must follow from the latest turn, and is omitted if nothing natural fits. Tailor every bullet to what this customer said; use their systems, numbers and words where they gave them. Add a "vs <competitor>:" bullet only if a competitor is part of the question.',
+    'Do not restate or summarise the question; the seller already sees the customer\'s exact words above your answer. Be hyper-succinct: each bullet is a fragment of at most 9 words (not counting the source number), no filler, no lead-in, no "and"-joined second point, in spoken English the seller can read aloud at a glance. 2 bullets normally, 3 at most; never more. The Ask question is one short question of at most 14 words (never two questions joined), must follow from the latest turn, and is omitted if nothing natural fits. Tailor every bullet to what this customer said; use their systems, numbers and words where they gave them. Add a "vs <competitor>:" bullet only if a competitor is part of the question.',
     'Use ONLY the reference material below. Every factual claim must be stated in the material and end with its bracketed source number such as [12], or [P] for a fact from the private seller notes. Do not add inferences of your own: no claims about failover between model providers, uptime, cost versus hiring, savings, contract terms or commitments unless the material states them. Do not turn a hedged statement into an absolute one (never say "nothing", "never", "always", "fully" unless the material does). Do not say where code, data or repositories are stored or stay, or what the customer can cancel or scale down, unless the material states it. Obey every "Careful" note. Never invent features, numbers, customers, prices or Allstate facts. If the material does not answer the question, say so in one bullet ending with the closest source, and use the Ask line. Never use the "|" character.',
     'A customer result belongs to that customer: name the customer (or say "one insurer" for an unnamed one) and never restate its number as what Devin does in general or what Allstate will get. '+
     'Fixed rules: say "multi-model", never "model agnostic". Devin\'s agent loop always runs in Cognition\'s cloud, including with Outposts; never claim full self-hosting. Say "works across your clouds". Cognition metrics are vendor-reported. Never claim a competitor lacks something unless the material says so.',
-    'If the customer\'s latest turn is small talk, logistics, plain agreement, or trails off before the point is made, reply with exactly NONE. If it is an answer to a discovery question with nothing to respond to, reply with only the Q line (summarising what they told you) and an Ask line.',
+    'If the customer\'s latest turn is small talk, logistics, plain agreement, or trails off before the point is made, reply with exactly NONE. If it is an answer to a discovery question with nothing to respond to, reply with only an Ask line.',
     '','DISCOVERY CHAINS (ask in order; the last step quantifies or prioritises)'];
     DISCO.forEach(function(d){L.push(d.title+': '+d.steps.map(function(s,i){return (i+1)+') '+s.q;}).join(' '));});
     L.push(
@@ -463,11 +462,11 @@ ol.dq li{margin-bottom:6px}
   function aiPing(who){if(who==='you'||!aiKey()||!aiDue)return;clearTimeout(aiT);aiT=setTimeout(aiAsk,AIWAIT);}
   function aiFmt(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/\[(\d+)\]/g,'<a class="cite" href="#src-$1" title="Source $1">[$1]</a>');}
   function aiDraw(card,txt,heard,done){var ls=txt.split(/\n|\|/).map(function(x){return x.replace(/^\s*[-•*]\s*/,'').trim();}).filter(Boolean),q='',ask='';
-    if(/^Q:/i.test(ls[0]||'')){q=ls.shift().replace(/^Q:\s*/i,'');}
+    if(/^Q:/i.test(ls[0]||'')){ls.shift();}q=heard.trim();if(q.length>280)q='…'+q.slice(q.length-280).replace(/^\S*\s/,'');
     ls=ls.filter(function(x,i){if(/^ask( next)?:/i.test(x)){if(done||i<ls.length-1)ask=x.replace(/^ask( next)?:\s*/i,'');return false;}if(/any ?time|cancel|liab|guarantee[sd]? (you|that)/i.test(x)&&!/\?$/.test(x))return false;return (!done&&i===ls.length-1)||/\[(\d+|P)\]/.test(x)||/\?$/.test(x);});
     if(done&&!ls.length&&!ask){card.remove();return;}
-    card.innerHTML='<h4></h4><ul class="pts">'+ls.map(function(x){return '<li>'+aiFmt(x)+'</li>';}).join('')+'</ul>'+(ask?'<p class="ai-ask"><span class="lbl">Ask next</span>'+aiFmt(ask)+'</p>':'')+'<p class="ai-note">Model answer from the indexed sources. Check the source before quoting a number.</p>';
-    card.querySelector('h4').textContent=q||'…';card.title='Heard: '+heard;}
+    card.innerHTML='<h4></h4><ul class="pts">'+ls.slice(0,3).map(function(x){return '<li>'+aiFmt(x)+'</li>';}).join('')+'</ul>'+(ask?'<p class="ai-ask"><span class="lbl">Ask next</span>'+aiFmt(ask)+'</p>':'')+'<p class="ai-note">Model answer from the indexed sources. Check the source before quoting a number.</p>';
+    card.querySelector('h4').textContent='“'+q+'”';card.title='Heard: '+heard;}
   function aiAsk(){
     var key=aiKey();if(!key)return Promise.resolve(null);
     if(aiBusy){aiPend=true;return Promise.resolve(null);}
@@ -476,7 +475,7 @@ ol.dq li{margin-bottom:6px}
     var li=rec2.length-1;while(li>0&&rec2[li].who==='you')li--;var fm=function(x){return (x.who==='you'?'You: ':'Them: ')+x.t;},tx='EARLIER CONVERSATION (context only, do not answer it again):\n'+(rec2.slice(0,li).map(fm).join('\n')||'(none)')+'\n\nLATEST CUSTOMER TURN (answer only this):\n'+rec2.slice(li).map(fm).join('\n');last=rec2[li];heard=last.t;
     aiBusy=true;aiPend=false;var t0=performance.now(),card=null,buf='',none=false,first=0;
     return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:(function(){try{return localStorage.getItem('laAiModel');}catch(e){}})()||'claude-haiku-4-5',max_tokens:320,temperature:0,stream:true,system:[{type:'text',text:sysText(),cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:tx+'\n\nReminders: answer only the latest customer turn; the Q line restates only that turn. Without Outposts, repositories are cloned onto Devin session machines in Cognition\'s cloud, so never say code stays on the customer\'s infrastructure unless you are describing Outposts. Never state who is liable, or that the customer can cancel, stop or scale down at any time; contract terms are not in the material, so say they are set in the order form [21] and that every change is reviewed by their engineers before merge [14].'}]})})
+      body:JSON.stringify({model:(function(){try{return localStorage.getItem('laAiModel');}catch(e){}})()||'claude-haiku-4-5',max_tokens:200,temperature:0,stream:true,system:[{type:'text',text:sysText(),cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:tx+'\n\nReminders: answer only the latest customer turn, in at most 3 bullets of at most 9 words each, with no restatement of the question. Without Outposts, repositories are cloned onto Devin session machines in Cognition\'s cloud, so never say code stays on the customer\'s infrastructure unless you are describing Outposts. Never state who is liable, or that the customer can cancel, stop or scale down at any time; contract terms are not in the material, so say they are set in the order form [21] and that every change is reviewed by their engineers before merge [14].'}]})})
     .then(function(r){if(!r.ok)return r.text().then(function(b){var m='Model request failed ('+r.status+').';if(r.status===401)m='The Anthropic key was rejected. Check it in Settings.';else if(r.status===429)m='Anthropic rate limit reached; indexed cards still work.';throw new Error(m);});
       var rd=r.body.getReader(),dec=new TextDecoder(),sse='';
       function pump(){return rd.read().then(function(x){if(x.done)return;sse+=dec.decode(x.value,{stream:true});var parts=sse.split('\n');sse=parts.pop();
@@ -487,7 +486,7 @@ ol.dq li{margin-bottom:6px}
             aiDraw(card,buf,heard);}});
         return pump();});}
       return pump();})
-    .then(function(){aiBusy=false;status.textContent=mOn||on?'Listening':'Not listening';if(card){aiDraw(card,buf,heard,true);buf=card.isConnected?card.innerText.replace(/\nModel answer from[^\n]*$/,''):'';}var res={text:none?'NONE':buf.trim(),first:Math.round(first),total:Math.round(performance.now()-t0)};window.__la.lastAi=res;if(aiPend)aiAsk();return res;})
+    .then(function(){aiBusy=false;status.textContent=mOn||on?'Listening':'Not listening';if(card){aiDraw(card,buf,heard,true);buf=card.isConnected?card.innerText.replace(/^“[^\n]*”\n?/,'').replace(/\nModel answer from[^\n]*$/,''):'';}var res={text:none?'NONE':buf.trim(),first:Math.round(first),total:Math.round(performance.now()-t0)};window.__la.lastAi=res;if(aiPend)aiAsk();return res;})
     .catch(function(e){aiBusy=false;window.__la.lastAi={error:String(e&&e.message||e)};try{handle(last.t,true,false,'them',true);}catch(x){}status.textContent=e&&e.message&&/Anthropic|Model/.test(e.message)?e.message:'Could not reach the model; indexed cards still work.';return {error:String(e&&e.message||e)};});
   }
   function aiHear(s,who,now){if(!s)return;aiNote(who,s);if(who==='you'||!aiKey())return;aiDue=true;clearTimeout(aiT);if(now)return aiAsk();status.textContent='Listening to the question…';aiT=setTimeout(aiAsk,AIWAIT);}
